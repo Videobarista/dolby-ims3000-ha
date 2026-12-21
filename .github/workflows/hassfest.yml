@@ -21,4 +21,4 @@ jobs:
           persist-credentials: false
       # Pinned to a commit of the master branch; the action itself only
       # starts the current hassfest image, so the checks stay up to date.
-      - uses: home-assistant/actions/hassfest@86d4564712fa02543c808e3a693dd04f9d3f8361 # master
+      - uses: home-assistant/actions/hassfest@9e9565e68f5a70d874202871f4c4064d23814235 # master
