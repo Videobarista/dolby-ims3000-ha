@@ -22,5 +22,7 @@ jobs:
           python-version: "3.14"
       - name: Install Ruff
         run: pip install -r requirements_lint.txt
-      - name: Run Ruff
+      - name: Lint
         run: ruff check .
+      - name: Format
+        run: ruff format --check .
