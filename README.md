@@ -217,7 +217,8 @@ What the integration does on its side:
 - **Replies are treated as untrusted**: frames are size-limited, every read has a timeout, a
   malformed frame drops the connection, and a reply of the wrong type is refused.
 - **Nothing is stored except host, port and options.** Diagnostics leave out the serial
-  number, the address, film titles, show names and schedule annotations.
+  number, the address, film titles, show names and schedule annotations. Composition UUIDs
+  stay in, so a problem can still be traced to a composition on your own server.
 - **No listening ports and no outbound connections** other than to the server you configure.
 
 Recommended network setup:

@@ -9,6 +9,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.dolby_ims3000.api import IMSConnectionError
 from custom_components.dolby_ims3000.const import (
+    CONF_ALLOW_CONTROL,
     DOMAIN,
     SERVICE_INGEST_JOB,
     SERVICE_PLAY_SPL,
@@ -16,13 +17,13 @@ from custom_components.dolby_ims3000.const import (
     SERVICE_VALIDATE_CPL,
 )
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.const import STATE_OFF, STATE_UNAVAILABLE
+from homeassistant.const import CONF_HOST, CONF_PORT, STATE_OFF, STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import entity_registry as er
 from homeassistant.setup import async_setup_component
 
-from .const import CPL_ID, TITLE
+from .const import CPL_ID, HOST, PORT, TITLE
 
 
 def _entity_id(hass: HomeAssistant, entry: MockConfigEntry, platform: str, key: str) -> str:
@@ -118,3 +119,41 @@ async def test_action_with_unknown_entry(hass: HomeAssistant) -> None:
             blocking=True,
             return_response=True,
         )
+
+
+async def test_migration_drops_removed_options(
+    hass: HomeAssistant, mock_client: MagicMock
+) -> None:
+    """Options that older versions stored but no longer use are removed on upgrade."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="Dolby IMS3000",
+        unique_id="legacy-server",
+        data={CONF_HOST: HOST, CONF_PORT: PORT},
+        options={CONF_ALLOW_CONTROL: True, "position_unit": "auto"},
+        version=1,
+        minor_version=1,
+    )
+    await _setup(hass, entry)
+
+    assert entry.state is ConfigEntryState.LOADED
+    assert entry.minor_version == 2
+    assert dict(entry.options) == {CONF_ALLOW_CONTROL: True}
+
+
+async def test_migration_refuses_newer_major_version(
+    hass: HomeAssistant, mock_client: MagicMock
+) -> None:
+    """An entry written by a newer major version is not loaded."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="Dolby IMS3000",
+        unique_id="future-server",
+        data={CONF_HOST: HOST, CONF_PORT: PORT},
+        version=2,
+    )
+    entry.add_to_hass(hass)
+    assert not await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert entry.state is ConfigEntryState.MIGRATION_ERROR

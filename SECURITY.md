@@ -51,7 +51,8 @@ your own network. Relevant security properties:
   that Home Assistant keeps action data in automation traces.
 - **No credentials are stored.** The config entry holds a host, a port and options.
 - **Diagnostics are redacted.** Serial number, product id, address, film titles, show names
-  and schedule annotations are left out.
+  and schedule annotations are left out. Composition and KDM UUIDs stay in, so a problem can
+  still be traced to a specific composition on your own server.
 - **No listening ports, no outbound connections.** Nothing is sent anywhere except to the
   server you configure, and the integration has no runtime dependencies.
 

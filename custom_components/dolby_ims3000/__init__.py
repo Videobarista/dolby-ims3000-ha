@@ -167,6 +167,24 @@ async def async_unload_entry(hass: HomeAssistant, entry: IMSConfigEntry) -> bool
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
 
 
+# Options that older versions stored and that no longer exist. 1.5.0 dropped
+# "position_unit" but left it in the options of servers added before then.
+_REMOVED_OPTIONS = ("position_unit",)
+
+
+async def async_migrate_entry(hass: HomeAssistant, entry: IMSConfigEntry) -> bool:
+    """Bring a config entry from an older version up to date."""
+    if entry.version > 1:
+        # Written by a newer release of this integration; refuse to guess.
+        return False
+
+    if entry.minor_version < 2:
+        options = {k: v for k, v in entry.options.items() if k not in _REMOVED_OPTIONS}
+        hass.config_entries.async_update_entry(entry, options=options, minor_version=2)
+
+    return True
+
+
 async def _async_reload_entry(hass: HomeAssistant, entry: IMSConfigEntry) -> None:
     await hass.config_entries.async_reload(entry.entry_id)
 
