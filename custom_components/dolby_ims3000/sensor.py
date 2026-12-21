@@ -119,9 +119,9 @@ SENSORS: tuple[IMSSensorDescription, ...] = (
         value_fn=lambda d: d.current_title,
         attrs_fn=lambda d: {
             "cpl_id": d.status.get("current_cpl_id") or None,
-            "content_kind": (
-                d.cpl_info.get(d.status.get("current_cpl_id", ""), {})
-            ).get("content_kind_text"),
+            "content_kind": (d.cpl_info.get(d.status.get("current_cpl_id", ""), {})).get(
+                "content_kind_text"
+            ),
         },
     ),
     IMSSensorDescription(
@@ -285,9 +285,7 @@ class IMSSensor(IMSEntity, SensorEntity):
 
     entity_description: IMSSensorDescription
 
-    def __init__(
-        self, coordinator: IMSCoordinator, description: IMSSensorDescription
-    ) -> None:
+    def __init__(self, coordinator: IMSCoordinator, description: IMSSensorDescription) -> None:
         super().__init__(coordinator, description.key)
         self.entity_description = description
 
@@ -312,9 +310,7 @@ class IMSSensor(IMSEntity, SensorEntity):
         try:
             return {
                 k: v
-                for k, v in self.entity_description.attrs_fn(
-                    self.coordinator.data
-                ).items()
+                for k, v in self.entity_description.attrs_fn(self.coordinator.data).items()
                 if v is not None
             }
         except Exception as err:  # noqa: BLE001 - attributes are best effort

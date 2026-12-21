@@ -103,9 +103,7 @@ class IMSClient:
             )
         except (OSError, TimeoutError) as err:
             self._reader = self._writer = None
-            raise IMSConnectionError(
-                f"cannot connect to {self.host}:{self.port}: {err}"
-            ) from err
+            raise IMSConnectionError(f"cannot connect to {self.host}:{self.port}: {err}") from err
         _LOGGER.debug("Connected to %s:%s", self.host, self.port)
 
     async def disconnect(self) -> None:
@@ -155,9 +153,7 @@ class IMSClient:
     ) -> dict[str, Any]:
         await self.connect()
         if self._reader is None or self._writer is None:
-            raise IMSConnectionError(
-                f"no connection to {self.host}:{self.port} after connect"
-            )
+            raise IMSConnectionError(f"no connection to {self.host}:{self.port} after connect")
 
         request_id = self._next_id()
         frame = frame_request(key, request_id, encoded)
@@ -177,9 +173,7 @@ class IMSClient:
             # so a mismatch is logged rather than treated as fatal.  Requests
             # are strictly sequential and a timeout drops the socket, so a stale
             # reply cannot be read here in the first place.
-            _LOGGER.debug(
-                "%s: reply carries request id %s, sent %s", name, reply_id, request_id
-            )
+            _LOGGER.debug("%s: reply carries request id %s, sent %s", name, reply_id, request_id)
 
         result = parse_payload(reply_key, payload)
         expected = expected_response_key(name)

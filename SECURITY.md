@@ -54,7 +54,8 @@ your own network. Relevant security properties:
   and schedule annotations are left out. Composition and KDM UUIDs stay in, so a problem can
   still be traced to a specific composition on your own server.
 - **No listening ports, no outbound connections.** Nothing is sent anywhere except to the
-  server you configure, and the integration has no runtime dependencies.
+  server you configure, and the integration has no runtime dependencies. A check in CI
+  (`scripts/check_local_only.py`) and the tests verify this on every change.
 
 Access to your Home Assistant instance with control enabled is equivalent to access to the
 server's transport controls.

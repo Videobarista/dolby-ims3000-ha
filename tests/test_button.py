@@ -6,7 +6,7 @@ from typing import Any
 from unittest.mock import MagicMock
 
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.dolby_ims3000.api import IMSCommandError
 from custom_components.dolby_ims3000.const import DOMAIN
@@ -31,9 +31,7 @@ async def _setup(hass: HomeAssistant, entry: MockConfigEntry) -> str:
 
 
 async def _press(hass: HomeAssistant, entity_id: str) -> None:
-    await hass.services.async_call(
-        "button", "press", {"entity_id": entity_id}, blocking=True
-    )
+    await hass.services.async_call("button", "press", {"entity_id": entity_id}, blocking=True)
 
 
 async def test_deletes_the_paused_composition(

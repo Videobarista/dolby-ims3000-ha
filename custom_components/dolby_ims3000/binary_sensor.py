@@ -57,9 +57,7 @@ BINARY_SENSORS: tuple[IMSBinarySensorDescription, ...] = (
             None
             if not d.current_title
             else bool(
-                d.cpl_info.get(d.status.get("current_cpl_id", ""), {}).get(
-                    "picture_encryption"
-                )
+                d.cpl_info.get(d.status.get("current_cpl_id", ""), {}).get("picture_encryption")
             )
         ),
     ),
@@ -72,9 +70,7 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     coordinator = entry.runtime_data
-    async_add_entities(
-        IMSBinarySensor(coordinator, desc) for desc in BINARY_SENSORS
-    )
+    async_add_entities(IMSBinarySensor(coordinator, desc) for desc in BINARY_SENSORS)
 
 
 class IMSBinarySensor(IMSEntity, BinarySensorEntity):

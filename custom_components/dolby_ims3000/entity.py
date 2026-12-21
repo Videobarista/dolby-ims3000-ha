@@ -57,8 +57,4 @@ class IMSEntity(CoordinatorEntity[IMSCoordinator]):
 
     @property
     def available(self) -> bool:
-        return bool(
-            super().available
-            and self.coordinator.data
-            and self.coordinator.data.available
-        )
+        return bool(super().available and self.coordinator.data and self.coordinator.data.available)

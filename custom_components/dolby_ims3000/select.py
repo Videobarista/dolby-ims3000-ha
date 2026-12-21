@@ -66,7 +66,5 @@ class IMSShowSelect(IMSEntity, SelectEntity):
         armed = self.coordinator.armed_spl
         return {
             "armed_spl_id": armed,
-            "armed_show_name": self.coordinator.data.spl_names.get(armed)
-            if armed
-            else None,
+            "armed_show_name": self.coordinator.data.spl_names.get(armed) if armed else None,
         }

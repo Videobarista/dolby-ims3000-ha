@@ -5,7 +5,7 @@ from __future__ import annotations
 from unittest.mock import MagicMock
 
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.dolby_ims3000.api import IMSConnectionError
 from custom_components.dolby_ims3000.const import (
@@ -28,9 +28,7 @@ from .const import CPL_ID, HOST, PORT, TITLE
 
 def _entity_id(hass: HomeAssistant, entry: MockConfigEntry, platform: str, key: str) -> str:
     """Look an entity up by its unique id rather than guessing its name."""
-    entity_id = er.async_get(hass).async_get_entity_id(
-        platform, DOMAIN, f"{entry.entry_id}_{key}"
-    )
+    entity_id = er.async_get(hass).async_get_entity_id(platform, DOMAIN, f"{entry.entry_id}_{key}")
     assert entity_id is not None, f"no {platform} entity for key {key}"
     return entity_id
 
@@ -121,9 +119,7 @@ async def test_action_with_unknown_entry(hass: HomeAssistant) -> None:
         )
 
 
-async def test_migration_drops_removed_options(
-    hass: HomeAssistant, mock_client: MagicMock
-) -> None:
+async def test_migration_drops_removed_options(hass: HomeAssistant, mock_client: MagicMock) -> None:
     """Options that older versions stored but no longer use are removed on upgrade."""
     entry = MockConfigEntry(
         domain=DOMAIN,

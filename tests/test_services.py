@@ -6,7 +6,7 @@ from typing import Any
 from unittest.mock import MagicMock
 
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 import voluptuous as vol
 
 from custom_components.dolby_ims3000.api import IMSInvalidRequest
@@ -109,9 +109,7 @@ async def test_read_actions_work_when_control_is_off(
     await _setup(hass, read_only_config_entry)
 
     await _call(hass, SERVICE_VALIDATE_CPL, read_only_config_entry, cpl_id=CPL_ID)
-    result = await _call(
-        hass, SERVICE_RAW_COMMAND, read_only_config_entry, command="GetTimeZone"
-    )
+    result = await _call(hass, SERVICE_RAW_COMMAND, read_only_config_entry, command="GetTimeZone")
 
     assert result == {"timezone": "Europe/Amsterdam"}
 

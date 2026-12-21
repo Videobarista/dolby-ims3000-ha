@@ -6,7 +6,7 @@ from typing import Any
 from unittest.mock import MagicMock
 
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.dolby_ims3000.api import IMSConnectionError, IMSError
 from custom_components.dolby_ims3000.const import (
@@ -42,9 +42,7 @@ PROBE_FAILURES = [
 
 async def test_user_flow(hass: HomeAssistant, mock_flow_client: MagicMock) -> None:
     """A reachable server is added with its serial as unique id."""
-    result = await hass.config_entries.flow.async_init(
-        DOMAIN, context={"source": SOURCE_USER}
-    )
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == "user"
     assert result["errors"] == {}
@@ -60,15 +58,11 @@ async def test_user_flow(hass: HomeAssistant, mock_flow_client: MagicMock) -> No
     mock_flow_client.disconnect.assert_awaited()
 
 
-async def test_user_flow_without_serial(
-    hass: HomeAssistant, mock_flow_client: MagicMock
-) -> None:
+async def test_user_flow_without_serial(hass: HomeAssistant, mock_flow_client: MagicMock) -> None:
     """A server that reports no serial is still added, without a unique id."""
     mock_flow_client.product_info.return_value = {"product_name": "IMS3000"}
 
-    result = await hass.config_entries.flow.async_init(
-        DOMAIN, context={"source": SOURCE_USER}
-    )
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
     result = await hass.config_entries.flow.async_configure(result["flow_id"], USER_INPUT)
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
@@ -88,9 +82,7 @@ async def test_user_flow_errors_and_recovery(
     if return_value is not None:
         mock_flow_client.product_info.return_value = return_value
 
-    result = await hass.config_entries.flow.async_init(
-        DOMAIN, context={"source": SOURCE_USER}
-    )
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
     result = await hass.config_entries.flow.async_configure(result["flow_id"], USER_INPUT)
 
     assert result["type"] is FlowResultType.FORM
@@ -112,9 +104,7 @@ async def test_user_flow_same_host_aborts(
     """Adding a host and port that are already configured aborts before probing."""
     mock_config_entry.add_to_hass(hass)
 
-    result = await hass.config_entries.flow.async_init(
-        DOMAIN, context={"source": SOURCE_USER}
-    )
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
     result = await hass.config_entries.flow.async_configure(result["flow_id"], USER_INPUT)
 
     assert result["type"] is FlowResultType.ABORT
@@ -131,9 +121,7 @@ async def test_user_flow_same_serial_updates_host(
     mock_config_entry.add_to_hass(hass)
     new_input = {**USER_INPUT, CONF_HOST: "10.0.0.51"}
 
-    result = await hass.config_entries.flow.async_init(
-        DOMAIN, context={"source": SOURCE_USER}
-    )
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
     result = await hass.config_entries.flow.async_configure(result["flow_id"], new_input)
 
     assert result["type"] is FlowResultType.ABORT
@@ -200,9 +188,7 @@ async def test_reconfigure_flow_errors_and_recovery(
     assert mock_config_entry.data[CONF_HOST] == "10.0.0.60"
 
 
-async def test_options_flow(
-    hass: HomeAssistant, mock_config_entry: MockConfigEntry
-) -> None:
+async def test_options_flow(hass: HomeAssistant, mock_config_entry: MockConfigEntry) -> None:
     """Polling and control options can be changed."""
     mock_config_entry.add_to_hass(hass)
 

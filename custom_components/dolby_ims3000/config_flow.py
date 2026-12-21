@@ -69,9 +69,7 @@ class DolbyIMS3000ConfigFlow(ConfigFlow, domain=DOMAIN):
     VERSION = 1
     MINOR_VERSION = 2
 
-    async def async_step_user(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
+    async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors: dict[str, str] = {}
 
         if user_input is not None:
@@ -93,9 +91,7 @@ class DolbyIMS3000ConfigFlow(ConfigFlow, domain=DOMAIN):
                 serial = info.get("product_serial")
                 if serial:
                     await self.async_set_unique_id(str(serial))
-                    self._abort_if_unique_id_configured(
-                        updates={CONF_HOST: host, CONF_PORT: port}
-                    )
+                    self._abort_if_unique_id_configured(updates={CONF_HOST: host, CONF_PORT: port})
                 title = user_input.get(CONF_NAME) or info.get("product_name") or DEFAULT_NAME
                 return self.async_create_entry(
                     title=title,
@@ -111,9 +107,7 @@ class DolbyIMS3000ConfigFlow(ConfigFlow, domain=DOMAIN):
 
         return self.async_show_form(
             step_id="user",
-            data_schema=self.add_suggested_values_to_schema(
-                STEP_USER_SCHEMA, user_input or {}
-            ),
+            data_schema=self.add_suggested_values_to_schema(STEP_USER_SCHEMA, user_input or {}),
             errors=errors,
         )
 
@@ -169,9 +163,7 @@ class DolbyIMS3000ConfigFlow(ConfigFlow, domain=DOMAIN):
 class DolbyIMS3000OptionsFlow(OptionsFlow):
     """Tune polling and control behaviour after setup."""
 
-    async def async_step_init(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
+    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
             return self.async_create_entry(data=user_input)
 
@@ -191,7 +183,10 @@ class DolbyIMS3000OptionsFlow(OptionsFlow):
                     default=options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL),
                 ): NumberSelector(
                     NumberSelectorConfig(
-                        min=2, max=300, step=1, mode=NumberSelectorMode.BOX,
+                        min=2,
+                        max=300,
+                        step=1,
+                        mode=NumberSelectorMode.BOX,
                         unit_of_measurement="s",
                     )
                 ),
@@ -199,16 +194,17 @@ class DolbyIMS3000OptionsFlow(OptionsFlow):
                     CONF_CATALOG_INTERVAL,
                     default=options.get(CONF_CATALOG_INTERVAL, DEFAULT_CATALOG_INTERVAL),
                 ): NumberSelector(
-                    NumberSelectorConfig(
-                        min=1, max=500, step=1, mode=NumberSelectorMode.BOX
-                    )
+                    NumberSelectorConfig(min=1, max=500, step=1, mode=NumberSelectorMode.BOX)
                 ),
                 vol.Required(
                     CONF_TIMEOUT,
                     default=options.get(CONF_TIMEOUT, DEFAULT_TIMEOUT),
                 ): NumberSelector(
                     NumberSelectorConfig(
-                        min=1, max=60, step=1, mode=NumberSelectorMode.BOX,
+                        min=1,
+                        max=60,
+                        step=1,
+                        mode=NumberSelectorMode.BOX,
                         unit_of_measurement="s",
                     )
                 ),

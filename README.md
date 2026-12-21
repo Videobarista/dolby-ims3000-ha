@@ -4,6 +4,9 @@
 [![HACS Validation](https://github.com/Videobarista/dolby-ims3000-ha/actions/workflows/hacs.yml/badge.svg?branch=main)](https://github.com/Videobarista/dolby-ims3000-ha/actions/workflows/hacs.yml)
 [![Ruff](https://github.com/Videobarista/dolby-ims3000-ha/actions/workflows/ruff.yml/badge.svg?branch=main)](https://github.com/Videobarista/dolby-ims3000-ha/actions/workflows/ruff.yml)
 [![Tests](https://github.com/Videobarista/dolby-ims3000-ha/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Videobarista/dolby-ims3000-ha/actions/workflows/tests.yml)
+[![CodeQL](https://github.com/Videobarista/dolby-ims3000-ha/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Videobarista/dolby-ims3000-ha/actions/workflows/codeql.yml)
+[![Local only](https://github.com/Videobarista/dolby-ims3000-ha/actions/workflows/local-only.yml/badge.svg?branch=main)](https://github.com/Videobarista/dolby-ims3000-ha/actions/workflows/local-only.yml)
+[![IoT class](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FVideobarista%2Fdolby-ims3000-ha%2Fmain%2Fcustom_components%2Fdolby_ims3000%2Fmanifest.json&query=%24.iot_class&label=IoT%20class&color=41BDF5)](#local-only)
 [![Quality scale: Bronze aligned](https://img.shields.io/badge/quality%20scale-bronze%20aligned-cd7f32.svg)](#quality-scale)
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz)
 [![GitHub release](https://img.shields.io/github/v/release/Videobarista/dolby-ims3000-ha)](https://github.com/Videobarista/dolby-ims3000-ha/releases)
@@ -196,9 +199,10 @@ read polled data.
 
 The test suite covers the config, reconfigure and options flows, setup and unload, setup
 while the server is switched off, the actions and their input validation, the safeguards of
-the delete button, and how the protocol
-layer handles malformed, oversized, truncated and unexpected replies. Run it with
-`pip install -r requirements_test.txt` followed by `pytest`.
+the delete button, which addresses the integration connects to, and how the protocol layer
+handles malformed, oversized, truncated and unexpected replies. It runs on Home Assistant's
+own test package, `pytest-homeassistant`. Run it with `pip install -r requirements_test.txt`
+followed by `pytest`.
 
 ---
 
@@ -220,6 +224,7 @@ What the integration does on its side:
   number, the address, film titles, show names and schedule annotations. Composition UUIDs
   stay in, so a problem can still be traced to a composition on your own server.
 - **No listening ports and no outbound connections** other than to the server you configure.
+  This is checked automatically, see [Local only](#local-only).
 
 Recommended network setup:
 
@@ -231,6 +236,21 @@ Recommended network setup:
   such as NTP and the sources it ingests from.
 
 See [SECURITY.md](SECURITY.md) for the details and how to report a vulnerability.
+
+### Local only
+
+The integration only talks to your cinema server, never to the internet or any other
+service. Two automated checks back the **Local only** badge:
+
+- `scripts/check_local_only.py` (the badge's workflow) reads the manifest and the code: local
+  IoT class, no cloud or webhook, no extra Python packages, no listeners or webhooks,
+  connections only from `api.py`, and no hard-coded addresses. Every address comes from your
+  configuration.
+- The tests record every TCP connection during setup, polling and the config flow, and check
+  that all of them go to the address and port you entered.
+
+The **IoT class** badge reads the class straight from the manifest: `local_polling`, so Home
+Assistant asks the server for its state on a fixed interval over your own network.
 
 ---
 

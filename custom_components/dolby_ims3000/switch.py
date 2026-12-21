@@ -49,8 +49,7 @@ class IMSSchedulerSwitch(IMSEntity, SwitchEntity):
     async def _set(self, enable: bool) -> None:
         if not self.coordinator.control_allowed:
             raise HomeAssistantError(
-                "Control is disabled for this server. Enable it in the "
-                "integration options first."
+                "Control is disabled for this server. Enable it in the integration options first."
             )
         try:
             await self.coordinator.client.set_scheduler(enable)

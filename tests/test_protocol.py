@@ -163,9 +163,7 @@ async def test_reply_to_another_command(server: FakeServer) -> None:
     [
         pytest.param(b"HTTP/1.1 200 OK\r\n" + b"\x00" * 32, id="not_klv"),
         pytest.param(
-            klv.HEADER
-            + klv.RESPONSE_BY_NAME["GetCPLList"].key
-            + klv.encode_ber(MAX_FRAME + 1),
+            klv.HEADER + klv.RESPONSE_BY_NAME["GetCPLList"].key + klv.encode_ber(MAX_FRAME + 1),
             id="oversized_length",
         ),
         pytest.param(
@@ -174,9 +172,7 @@ async def test_reply_to_another_command(server: FakeServer) -> None:
         ),
     ],
 )
-async def test_malformed_frames_drop_the_connection(
-    server: FakeServer, frame: bytes
-) -> None:
+async def test_malformed_frames_drop_the_connection(server: FakeServer, frame: bytes) -> None:
     """Garbage or an absurd length is never read into memory or trusted."""
     server.feed(frame)
     client = IMSClient("10.0.0.50")

@@ -41,6 +41,7 @@ class ProtocolError(Exception):
 # BER length
 # --------------------------------------------------------------------------
 
+
 def encode_ber(value: int) -> bytes:
     """Encode an integer as a BER length field."""
     if value < 0:
@@ -67,6 +68,7 @@ def decode_ber(data: bytes) -> tuple[int, int]:
 # --------------------------------------------------------------------------
 # Scalar encoders (host -> server)
 # --------------------------------------------------------------------------
+
 
 def enc_uuid(value: Any) -> bytes:
     if isinstance(value, uuid.UUID):
@@ -99,6 +101,7 @@ def enc_bool(value: Any) -> bytes:
 # --------------------------------------------------------------------------
 # Scalar decoders (server -> host)
 # --------------------------------------------------------------------------
+
 
 def dec_int(raw: bytes) -> int:
     return int.from_bytes(bytes(raw), "big")
@@ -135,6 +138,7 @@ def dec_uuid_list(raw: bytes) -> list[str]:
 # Message definitions
 # --------------------------------------------------------------------------
 
+
 class Arg(NamedTuple):
     """One argument of an outbound request."""
 
@@ -170,21 +174,38 @@ def _k(hex_key: str) -> bytes:
 
 
 CONTENT_KIND = {
-    0: "Unknown", 1: "Feature", 2: "Trailer", 3: "Test", 4: "Teaser",
-    5: "Rating", 6: "Advertisement", 7: "Short", 8: "Transitional",
-    9: "PSA", 10: "Policy", 128: "Live CPL",
+    0: "Unknown",
+    1: "Feature",
+    2: "Trailer",
+    3: "Test",
+    4: "Teaser",
+    5: "Rating",
+    6: "Advertisement",
+    7: "Short",
+    8: "Transitional",
+    9: "PSA",
+    10: "Policy",
+    128: "Live CPL",
 }
 STORAGE = {1: "local", 2: "remote", 3: "local+remote"}
 ENCODING = {0: "Unknown", 1: "MPEG2", 2: "JPEG2000", 3: "Audio PCM"}
 ENCRYPTION = {0: "No Encryption", 1: "AES 128 CBC"}
 PLAYBACK_STATE = {0: "unknown", 1: "stop", 2: "play", 3: "pause"}
 SCHEDULE_STATUS = {
-    0: "recorded", 1: "success", 2: "failed",
+    0: "recorded",
+    1: "success",
+    2: "failed",
     3: "failed because a show was running",
 }
 INGEST_STATUS = {
-    0: "pending", 1: "paused", 2: "running", 3: "scheduled",
-    4: "success", 5: "aborted", 6: "unused", 7: "failed",
+    0: "pending",
+    1: "paused",
+    2: "running",
+    3: "scheduled",
+    4: "success",
+    5: "aborted",
+    6: "unused",
+    7: "failed",
 }
 CPL_VALIDATION = {
     0: "No error nor warning",
@@ -215,11 +236,15 @@ REQUESTS: tuple[Request, ...] = (
     Request("GetCPLInfo", _k("010300"), (Arg("uuid", enc_uuid),)),
     Request("GetCPLInfo2", _k("010301"), (Arg("uuid", enc_uuid),)),
     Request("RetrieveCPL", _k("010700"), (Arg("uuid", enc_uuid),)),
-    Request("ValidateCPL", _k("010B00"), (
-        Arg("uuid", enc_uuid),
-        Arg("time", enc_text, {"size": 32}),
-        Arg("level", enc_int, {"bit": 32}),
-    )),
+    Request(
+        "ValidateCPL",
+        _k("010B00"),
+        (
+            Arg("uuid", enc_uuid),
+            Arg("time", enc_text, {"size": 32}),
+            Arg("level", enc_int, {"bit": 32}),
+        ),
+    ),
     Request("GetCPLSize", _k("010D00"), (Arg("uuid", enc_uuid),)),
     Request("GetCPLMarker", _k("010F00"), (Arg("uuid", enc_uuid),)),
     Request("GetCPLPlayStat", _k("011100"), (Arg("uuid", enc_uuid),)),
@@ -229,11 +254,15 @@ REQUESTS: tuple[Request, ...] = (
     Request("GetKDMInfo2", _k("020301"), (Arg("uuid", enc_uuid),)),
     # ---- SPL / playback ----
     Request("GetSPLList", _k("030100")),
-    Request("ValidateSPL", _k("032500"), (
-        Arg("uuid", enc_uuid),
-        Arg("time", enc_text, {"size": 32}),
-        Arg("level", enc_int, {"bit": 32}),
-    )),
+    Request(
+        "ValidateSPL",
+        _k("032500"),
+        (
+            Arg("uuid", enc_uuid),
+            Arg("time", enc_text, {"size": 32}),
+            Arg("level", enc_int, {"bit": 32}),
+        ),
+    ),
     Request("StatusSPL", _k("031B00")),
     Request("StatusSPL2", _k("031B01"), (Arg("flags", enc_int, {"bit": 32}),)),
     Request("PlaySPL", _k("030B00")),
@@ -242,13 +271,17 @@ REQUESTS: tuple[Request, ...] = (
     # FIXED: dcitools passes size= to int encoders that only accept bit=, so
     # AddSchedule2/GetScheduleInfo2 could never have been executed as written.
     # duration is a 32-bit count, flags a 64-bit mask, schedule ids are uint64.
-    Request("AddSchedule2", _k("040101"), (
-        Arg("spl_id", enc_uuid),
-        Arg("time", enc_text, {"size": 32}),
-        Arg("duration", enc_int, {"bit": 32}),
-        Arg("flags", enc_int, {"bit": 64}),
-        Arg("annotation_text", enc_text, {"size": 128}),
-    )),
+    Request(
+        "AddSchedule2",
+        _k("040101"),
+        (
+            Arg("spl_id", enc_uuid),
+            Arg("time", enc_text, {"size": 32}),
+            Arg("duration", enc_int, {"bit": 32}),
+            Arg("flags", enc_int, {"bit": 64}),
+            Arg("annotation_text", enc_text, {"size": 128}),
+        ),
+    ),
     Request("GetScheduleInfo2", _k("040701"), (Arg("id", enc_int, {"bit": 64}),)),
     Request("GetCurrentSchedule", _k("040900")),
     Request("GetNextSchedule", _k("040B00")),
@@ -261,11 +294,15 @@ REQUESTS: tuple[Request, ...] = (
     Request("GetTimeZone", _k("051F00")),
     Request("WhoAmI", _k("0E0B00")),
     # ---- Logs / ingest ----
-    Request("GetLog", _k("110100"), (
-        Arg("database", enc_text, {"size": 8}),
-        Arg("idmin", enc_int, {"bit": 64}),
-        Arg("idmax", enc_int, {"bit": 64}),
-    )),
+    Request(
+        "GetLog",
+        _k("110100"),
+        (
+            Arg("database", enc_text, {"size": 8}),
+            Arg("idmin", enc_int, {"bit": 64}),
+            Arg("idmax", enc_int, {"bit": 64}),
+        ),
+    ),
     Request("GetLogLastId", _k("110300"), (Arg("database", enc_text, {"size": 8}),)),
     Request("IngestAddJob", _k("070F00"), (Arg("xml", enc_text),)),
     Request("IngestGetJobStatus", _k("071D00"), (Arg("job_id", enc_int, {"bit": 64}),)),
@@ -314,171 +351,285 @@ _STATUS_COMMON: tuple[Field, ...] = (
 RESPONSES: tuple[Response, ...] = (
     Response("DeleteCPL", _k("010600"), (RC_TRAILER,)),
     Response("GetCPLList", _k("010200"), _list_fields()),
-    Response("GetCPLInfo", _k("010400"), _CPL_COMMON + (
-        Field("crypto_key_id_list", 176, -1, dec_uuid_list),
-        RC_TRAILER,
-    )),
-    Response("GetCPLInfo2", _k("010401"), _CPL_COMMON + (
-        Field("crypto_key_id_list", 176, -55, dec_uuid_list),
-        Field(
-            "schemas", -55, -54, dec_int,
-            {0: "Unknown", 1: "Digicine (Interop)", 2: "SMPTE"},
+    Response(
+        "GetCPLInfo",
+        _k("010400"),
+        _CPL_COMMON
+        + (
+            Field("crypto_key_id_list", 176, -1, dec_uuid_list),
+            RC_TRAILER,
         ),
-        Field(
-            "stream_type", -54, -53, dec_int,
-            {0: "None", 1: "FTP Stream", 2: "FTP Stream + Ingest"},
+    ),
+    Response(
+        "GetCPLInfo2",
+        _k("010401"),
+        _CPL_COMMON
+        + (
+            Field("crypto_key_id_list", 176, -55, dec_uuid_list),
+            Field(
+                "schemas",
+                -55,
+                -54,
+                dec_int,
+                {0: "Unknown", 1: "Digicine (Interop)", 2: "SMPTE"},
+            ),
+            Field(
+                "stream_type",
+                -54,
+                -53,
+                dec_int,
+                {0: "None", 1: "FTP Stream", 2: "FTP Stream + Ingest"},
+            ),
+            Field("complete", -53, -52, dec_int),
+            Field("frame_per_edit", -52, -51, dec_int),
+            Field("frame_rate_a", -49, -45, dec_int),
+            Field("frame_rate_b", -45, -41, dec_int),
+            Field("sound_sample_rate_a", -41, -37, dec_int),
+            Field("sound_sample_rate_b", -37, -33, dec_int),
+            Field("content_version_id", -25, -9, dec_uuid),
+            RC_TRAILER,
         ),
-        Field("complete", -53, -52, dec_int),
-        Field("frame_per_edit", -52, -51, dec_int),
-        Field("frame_rate_a", -49, -45, dec_int),
-        Field("frame_rate_b", -45, -41, dec_int),
-        Field("sound_sample_rate_a", -41, -37, dec_int),
-        Field("sound_sample_rate_b", -37, -33, dec_int),
-        Field("content_version_id", -25, -9, dec_uuid),
-        RC_TRAILER,
-    )),
-    Response("RetrieveCPL", _k("010800"), (
-        Field("xml", 0, -1, dec_text), RC_TRAILER,
-    )),
-    Response("ValidateCPL", _k("010C00"), (
-        Field("result", 0, 1, dec_int),
-        Field("error_code", 1, 2, dec_int, CPL_VALIDATION),
-        Field("error_message", 2, -1, dec_text),
-        RC_TRAILER,
-    )),
-    Response("GetCPLSize", _k("010E00"), (
-        Field("size", 0, 8, dec_int), RC_TRAILER,
-    )),
+    ),
+    Response(
+        "RetrieveCPL",
+        _k("010800"),
+        (
+            Field("xml", 0, -1, dec_text),
+            RC_TRAILER,
+        ),
+    ),
+    Response(
+        "ValidateCPL",
+        _k("010C00"),
+        (
+            Field("result", 0, 1, dec_int),
+            Field("error_code", 1, 2, dec_int, CPL_VALIDATION),
+            Field("error_message", 2, -1, dec_text),
+            RC_TRAILER,
+        ),
+    ),
+    Response(
+        "GetCPLSize",
+        _k("010E00"),
+        (
+            Field("size", 0, 8, dec_int),
+            RC_TRAILER,
+        ),
+    ),
     Response("GetCPLMarker", _k("011000"), (RC_TRAILER,)),
-    Response("GetCPLPlayStat", _k("011200"), (
-        Field("error_code", 0, 4, dec_int),
-    )),
+    Response("GetCPLPlayStat", _k("011200"), (Field("error_code", 0, 4, dec_int),)),
     Response("GetKDMList", _k("020200"), _list_fields()),
-    Response("GetKDMInfo", _k("020400"), (
-        Field("kdm_uuid", 0, 16, dec_uuid),
-        Field("cpl_uuid", 16, 32, dec_uuid),
-        Field("not_valid_before", 32, 40, dec_int),
-        Field("not_valid_after", 40, 48, dec_int),
-        Field("key_id_list", 56, -1, dec_uuid_list),
-        RC_TRAILER,
-    )),
-    Response("GetKDMInfo2", _k("020401"), (
-        Field("kdm_uuid", 0, 16, dec_uuid),
-        Field("cpl_uuid", 16, 32, dec_uuid),
-        Field("not_valid_before", 32, 40, dec_int),
-        Field("not_valid_after", 40, 48, dec_int),
-        Field("key_id_list", 56, -293, dec_uuid_list),
-        Field("forensic_picture_disable", -293, -292, dec_int),
-        Field("forensic_audio_disable", -292, -291, dec_int),
-        Field("content_authenticator", -289, -257, dec_text),
-        Field("x509_subject_name", -257, -1, dec_text),
-        RC_TRAILER,
-    )),
+    Response(
+        "GetKDMInfo",
+        _k("020400"),
+        (
+            Field("kdm_uuid", 0, 16, dec_uuid),
+            Field("cpl_uuid", 16, 32, dec_uuid),
+            Field("not_valid_before", 32, 40, dec_int),
+            Field("not_valid_after", 40, 48, dec_int),
+            Field("key_id_list", 56, -1, dec_uuid_list),
+            RC_TRAILER,
+        ),
+    ),
+    Response(
+        "GetKDMInfo2",
+        _k("020401"),
+        (
+            Field("kdm_uuid", 0, 16, dec_uuid),
+            Field("cpl_uuid", 16, 32, dec_uuid),
+            Field("not_valid_before", 32, 40, dec_int),
+            Field("not_valid_after", 40, 48, dec_int),
+            Field("key_id_list", 56, -293, dec_uuid_list),
+            Field("forensic_picture_disable", -293, -292, dec_int),
+            Field("forensic_audio_disable", -292, -291, dec_int),
+            Field("content_authenticator", -289, -257, dec_text),
+            Field("x509_subject_name", -257, -1, dec_text),
+            RC_TRAILER,
+        ),
+    ),
     Response("GetSPLList", _k("030200"), _list_fields()),
-    Response("ValidateSPL", _k("032600"), (
-        Field("result", 0, 1, dec_int),
-        Field("error_code", 1, 2, dec_int, {
-            0: "No error nor warning",
-            1: "SPL is not registered on this server",
-            2: "SPL is not registered on this server",
-            3: "SPL is registered on this server but cannot be loaded",
-            255: "Out of memory",
-        }),
-        Field("cpl_id", 2, 18, dec_uuid),
-        Field("error_message", 18, -1, dec_text),
-        RC_TRAILER,
-    )),
+    Response(
+        "ValidateSPL",
+        _k("032600"),
+        (
+            Field("result", 0, 1, dec_int),
+            Field(
+                "error_code",
+                1,
+                2,
+                dec_int,
+                {
+                    0: "No error nor warning",
+                    1: "SPL is not registered on this server",
+                    2: "SPL is not registered on this server",
+                    3: "SPL is registered on this server but cannot be loaded",
+                    255: "Out of memory",
+                },
+            ),
+            Field("cpl_id", 2, 18, dec_uuid),
+            Field("error_message", 18, -1, dec_text),
+            RC_TRAILER,
+        ),
+    ),
     Response("PlaySPL", _k("030C00"), (RC_TRAILER,)),
     Response("PauseSPL", _k("030E00"), (RC_TRAILER,)),
     Response("StatusSPL", _k("031C00"), _STATUS_COMMON + (RC_TRAILER,)),
-    Response("StatusSPL2", _k("031C01"), _STATUS_COMMON + (
-        Field("flags", 81, 85, dec_int),
-        Field("current_element_edit_rate_num", 85, 87, dec_int),
-        Field("current_element_edit_rate_den", 87, 89, dec_int),
-        Field("current_element_edit_position", 89, 93, dec_int),
-        Field("current_element_edit_duration", 93, 97, dec_int),
-        Field("current_element_frames_per_edit", 97, 99, dec_int),
-        RC_TRAILER,
-    )),
-    Response("AddSchedule2", _k("040201"), (
-        Field("schedule_id", 0, 8, dec_int), RC_TRAILER,
-    )),
-    Response("GetScheduleInfo2", _k("040801"), (
-        Field("schedule_id", 0, 8, dec_int),
-        Field("spl_id", 8, 24, dec_uuid),
-        # FIXED: dcitools wires these to *encoder* functions (text_to_bytes /
-        # int_to_bytes) on the response side, which cannot decode.  Corrected to
-        # the matching decoders.
-        Field("time", 24, 28, dec_int),
-        Field("duration", 28, 32, dec_int),
-        Field("status", 32, 33, dec_int, SCHEDULE_STATUS),
-        Field("flags", 33, 41, dec_int),
-        Field("annotation_text", 41, -1, dec_text),
-        RC_TRAILER,
-    )),
-    Response("GetCurrentSchedule", _k("040A00"), (
-        Field("schedule_id", 0, 8, dec_int), RC_TRAILER,
-    )),
-    Response("GetNextSchedule", _k("040C00"), (
-        Field("schedule_id", 0, 8, dec_int), RC_TRAILER,
-    )),
+    Response(
+        "StatusSPL2",
+        _k("031C01"),
+        _STATUS_COMMON
+        + (
+            Field("flags", 81, 85, dec_int),
+            Field("current_element_edit_rate_num", 85, 87, dec_int),
+            Field("current_element_edit_rate_den", 87, 89, dec_int),
+            Field("current_element_edit_position", 89, 93, dec_int),
+            Field("current_element_edit_duration", 93, 97, dec_int),
+            Field("current_element_frames_per_edit", 97, 99, dec_int),
+            RC_TRAILER,
+        ),
+    ),
+    Response(
+        "AddSchedule2",
+        _k("040201"),
+        (
+            Field("schedule_id", 0, 8, dec_int),
+            RC_TRAILER,
+        ),
+    ),
+    Response(
+        "GetScheduleInfo2",
+        _k("040801"),
+        (
+            Field("schedule_id", 0, 8, dec_int),
+            Field("spl_id", 8, 24, dec_uuid),
+            # FIXED: dcitools wires these to *encoder* functions (text_to_bytes /
+            # int_to_bytes) on the response side, which cannot decode.  Corrected to
+            # the matching decoders.
+            Field("time", 24, 28, dec_int),
+            Field("duration", 28, 32, dec_int),
+            Field("status", 32, 33, dec_int, SCHEDULE_STATUS),
+            Field("flags", 33, 41, dec_int),
+            Field("annotation_text", 41, -1, dec_text),
+            RC_TRAILER,
+        ),
+    ),
+    Response(
+        "GetCurrentSchedule",
+        _k("040A00"),
+        (
+            Field("schedule_id", 0, 8, dec_int),
+            RC_TRAILER,
+        ),
+    ),
+    Response(
+        "GetNextSchedule",
+        _k("040C00"),
+        (
+            Field("schedule_id", 0, 8, dec_int),
+            RC_TRAILER,
+        ),
+    ),
     Response("SetSchedulerEnable", _k("040E00"), (RC_TRAILER,)),
-    Response("GetSchedulerEnable", _k("041000"), (
-        Field("enabled", 0, 1, dec_bool), RC_TRAILER,
-    )),
-    Response("GetProductInfo", _k("050200"), (
-        Field("product_name", 0, 16, dec_text),
-        Field("product_serial", 16, 32, dec_text),
-        Field("product_id", 32, 48, dec_uuid),
-        Field("software_version_major", 48, 49, dec_int),
-        Field("software_version_minor", 49, 50, dec_int),
-        Field("software_version_revision", 50, 51, dec_int),
-        Field("software_version_build", 51, 52, dec_int),
-        Field("hardware_version_major", 52, 53, dec_int),
-        Field("hardware_version_minor", 53, 54, dec_int),
-        Field("hardware_version_build", 54, 55, dec_int),
-        Field("hardware_version_extra", 55, 56, dec_int),
-    )),
-    Response("GetProductCertificate", _k("050400"), (
-        Field("certificate", 0, -1, dec_text), RC_TRAILER,
-    )),
-    Response("GetAPIProtocolVersion", _k("050600"), (
-        Field("version_major", 0, 1, dec_int),
-        Field("version_minor", 1, 2, dec_int),
-        Field("version_build", 2, 3, dec_int),
-    )),
-    Response("GetTimeZone", _k("052000"), (
-        Field("timezone", 0, -1, dec_text), RC_TRAILER,
-    )),
-    Response("WhoAmI", _k("0E0C00"), (
-        Field("username", 0, 16, dec_text),
-        Field("dci_level", 16, -1, dec_int),
-        RC_TRAILER,
-    )),
-    Response("GetLog", _k("110200"), (
-        Field("errorcode", 0, 1, dec_int),
-        Field("xml", 4, -1, dec_text),
-        RC_TRAILER,
-    )),
-    Response("GetLogLastId", _k("110400"), (
-        Field("errorcode", 0, 1, dec_int),
-        Field("last_id", 4, -1, dec_int),
-        RC_TRAILER,
-    )),
-    Response("IngestAddJob", _k("071000"), (
-        Field("job_id", 0, 8, dec_int), RC_TRAILER,
-    )),
-    Response("IngestGetJobStatus", _k("071E00"), (
-        Field("error_count", 0, 4, dec_int),
-        Field("warning_count", 4, 8, dec_int),
-        Field("event_count", 8, 12, dec_int),
-        Field("status", 12, 16, dec_int, INGEST_STATUS),
-        Field("download_progress", 16, 20, dec_int),
-        Field("process_progress", 20, 24, dec_int),
-        Field("actions", 24, 28, dec_int),
-        Field("title", 28, -1, dec_text),
-        RC_TRAILER,
-    )),
+    Response(
+        "GetSchedulerEnable",
+        _k("041000"),
+        (
+            Field("enabled", 0, 1, dec_bool),
+            RC_TRAILER,
+        ),
+    ),
+    Response(
+        "GetProductInfo",
+        _k("050200"),
+        (
+            Field("product_name", 0, 16, dec_text),
+            Field("product_serial", 16, 32, dec_text),
+            Field("product_id", 32, 48, dec_uuid),
+            Field("software_version_major", 48, 49, dec_int),
+            Field("software_version_minor", 49, 50, dec_int),
+            Field("software_version_revision", 50, 51, dec_int),
+            Field("software_version_build", 51, 52, dec_int),
+            Field("hardware_version_major", 52, 53, dec_int),
+            Field("hardware_version_minor", 53, 54, dec_int),
+            Field("hardware_version_build", 54, 55, dec_int),
+            Field("hardware_version_extra", 55, 56, dec_int),
+        ),
+    ),
+    Response(
+        "GetProductCertificate",
+        _k("050400"),
+        (
+            Field("certificate", 0, -1, dec_text),
+            RC_TRAILER,
+        ),
+    ),
+    Response(
+        "GetAPIProtocolVersion",
+        _k("050600"),
+        (
+            Field("version_major", 0, 1, dec_int),
+            Field("version_minor", 1, 2, dec_int),
+            Field("version_build", 2, 3, dec_int),
+        ),
+    ),
+    Response(
+        "GetTimeZone",
+        _k("052000"),
+        (
+            Field("timezone", 0, -1, dec_text),
+            RC_TRAILER,
+        ),
+    ),
+    Response(
+        "WhoAmI",
+        _k("0E0C00"),
+        (
+            Field("username", 0, 16, dec_text),
+            Field("dci_level", 16, -1, dec_int),
+            RC_TRAILER,
+        ),
+    ),
+    Response(
+        "GetLog",
+        _k("110200"),
+        (
+            Field("errorcode", 0, 1, dec_int),
+            Field("xml", 4, -1, dec_text),
+            RC_TRAILER,
+        ),
+    ),
+    Response(
+        "GetLogLastId",
+        _k("110400"),
+        (
+            Field("errorcode", 0, 1, dec_int),
+            Field("last_id", 4, -1, dec_int),
+            RC_TRAILER,
+        ),
+    ),
+    Response(
+        "IngestAddJob",
+        _k("071000"),
+        (
+            Field("job_id", 0, 8, dec_int),
+            RC_TRAILER,
+        ),
+    ),
+    Response(
+        "IngestGetJobStatus",
+        _k("071E00"),
+        (
+            Field("error_count", 0, 4, dec_int),
+            Field("warning_count", 4, 8, dec_int),
+            Field("event_count", 8, 12, dec_int),
+            Field("status", 12, 16, dec_int, INGEST_STATUS),
+            Field("download_progress", 16, 20, dec_int),
+            Field("process_progress", 20, 24, dec_int),
+            Field("actions", 24, 28, dec_int),
+            Field("title", 28, -1, dec_text),
+            RC_TRAILER,
+        ),
+    ),
 )
 
 REQUEST_BY_NAME: dict[str, Request] = {r.name: r for r in REQUESTS}
@@ -529,6 +680,7 @@ def expected_response_key(name: str) -> bytes | None:
 # --------------------------------------------------------------------------
 # Frame build / parse
 # --------------------------------------------------------------------------
+
 
 def encode_request(name: str, /, *args: Any, **kwargs: Any) -> tuple[bytes, bytes]:
     """Encode a request's arguments.  Returns ``(key, encoded_arguments)``.

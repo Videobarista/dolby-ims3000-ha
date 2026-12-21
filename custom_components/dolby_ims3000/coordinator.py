@@ -158,9 +158,7 @@ class IMSCoordinator(DataUpdateCoordinator[IMSData]):
             data.response_time_ms = round((time.monotonic() - poll_start) * 1000, 1)
 
         if not data.available:
-            _LOGGER.info(
-                "%s is reachable at %s", self.entry.title, self.client.host
-            )
+            _LOGGER.info("%s is reachable at %s", self.entry.title, self.client.host)
         data.available = True
         data.offline_since = None
         data.last_seen = dt_util.utcnow()
@@ -169,16 +167,10 @@ class IMSCoordinator(DataUpdateCoordinator[IMSData]):
 
         # Cheap per-poll extras.  Failures here must not mark the device down.
         data.scheduler_enabled = await self._try(self.client.scheduler_enabled)
-        data.current_schedule = await self._try_field(
-            "GetCurrentSchedule", "schedule_id"
-        )
+        data.current_schedule = await self._try_field("GetCurrentSchedule", "schedule_id")
         data.next_schedule = await self._try_field("GetNextSchedule", "schedule_id")
-        data.current_schedule_info = await self._resolve_schedule(
-            data.current_schedule, data
-        )
-        data.next_schedule_info = await self._resolve_schedule(
-            data.next_schedule, data
-        )
+        data.current_schedule_info = await self._resolve_schedule(data.current_schedule, data)
+        data.next_schedule_info = await self._resolve_schedule(data.next_schedule, data)
 
         if catalogue_due:
             await self._refresh_catalogue(data)
@@ -260,9 +252,7 @@ class IMSCoordinator(DataUpdateCoordinator[IMSData]):
         if not data.product:
             data.product = await self._try(self.client.product_info) or {}
         if not data.api_version:
-            data.api_version = (
-                await self._try(self.client.command, "GetAPIProtocolVersion") or {}
-            )
+            data.api_version = await self._try(self.client.command, "GetAPIProtocolVersion") or {}
         if data.timezone is None:
             tz = await self._try(self.client.command, "GetTimeZone")
             data.timezone = (tz or {}).get("timezone")
@@ -289,9 +279,7 @@ class IMSCoordinator(DataUpdateCoordinator[IMSData]):
             if info:
                 data.cpl_info[cpl_id] = info
 
-    async def _resolve_schedule(
-        self, schedule_id: int | None, data: IMSData
-    ) -> dict[str, Any]:
+    async def _resolve_schedule(self, schedule_id: int | None, data: IMSData) -> dict[str, Any]:
         """Look up a schedule entry and remember its SPL's name.
 
         Cached per schedule id: a schedule's annotation and SPL don't change
@@ -305,10 +293,7 @@ class IMSCoordinator(DataUpdateCoordinator[IMSData]):
         if cached is not None:
             return cached
 
-        info = (
-            await self._try(self.client.command, "GetScheduleInfo2", schedule_id)
-            or {}
-        )
+        info = await self._try(self.client.command, "GetScheduleInfo2", schedule_id) or {}
         data.schedule_info[schedule_id] = info
         while len(data.schedule_info) > MAX_SCHEDULE_CACHE:
             data.schedule_info.pop(next(iter(data.schedule_info)))

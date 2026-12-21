@@ -68,9 +68,7 @@ def _uuid(value: Any) -> str:
     try:
         return str(uuid.UUID(str(value)))
     except ValueError as err:
-        raise vol.Invalid(
-            "must be a UUID, such as 851cc838-022e-43b7-9fee-18656bdfc995"
-        ) from err
+        raise vol.Invalid("must be a UUID, such as 851cc838-022e-43b7-9fee-18656bdfc995") from err
 
 
 def _text(max_bytes: int, *, single_line: bool) -> Any:
@@ -204,7 +202,7 @@ def _require_control(coordinator: IMSCoordinator) -> None:
     if not coordinator.control_allowed:
         raise ServiceValidationError(
             f"Control is disabled for {coordinator.entry.title}. Enable "
-            "\"Allow playback control\" in the integration options first."
+            '"Allow playback control" in the integration options first.'
         )
 
 
@@ -259,9 +257,7 @@ def _async_register_services(hass: HomeAssistant) -> None:
         coordinator = _coordinator_for(hass, call)
         _require_control(coordinator)
         try:
-            result = await coordinator.client.command(
-                "IngestAddJob", xml=call.data[ATTR_XML]
-            )
+            result = await coordinator.client.command("IngestAddJob", xml=call.data[ATTR_XML])
         except IMSInvalidRequest as err:
             raise ServiceValidationError(str(err)) from err
         except IMSError as err:
@@ -281,9 +277,7 @@ def _async_register_services(hass: HomeAssistant) -> None:
                 f"{command} takes {takes}; not {', '.join(sorted(unknown))}"
             )
         try:
-            result = await coordinator.client.command(
-                command, _check_return_code=False, **params
-            )
+            result = await coordinator.client.command(command, _check_return_code=False, **params)
         except IMSInvalidRequest as err:
             raise ServiceValidationError(str(err)) from err
         except IMSError as err:
@@ -291,18 +285,30 @@ def _async_register_services(hass: HomeAssistant) -> None:
         return {key: _shorten(value) for key, value in result.items()}
 
     hass.services.async_register(
-        DOMAIN, SERVICE_PLAY_SPL, handle_play_spl,
-        schema=PLAY_SPL_SCHEMA, supports_response=SupportsResponse.OPTIONAL,
+        DOMAIN,
+        SERVICE_PLAY_SPL,
+        handle_play_spl,
+        schema=PLAY_SPL_SCHEMA,
+        supports_response=SupportsResponse.OPTIONAL,
     )
     hass.services.async_register(
-        DOMAIN, SERVICE_VALIDATE_CPL, handle_validate_cpl,
-        schema=VALIDATE_CPL_SCHEMA, supports_response=SupportsResponse.ONLY,
+        DOMAIN,
+        SERVICE_VALIDATE_CPL,
+        handle_validate_cpl,
+        schema=VALIDATE_CPL_SCHEMA,
+        supports_response=SupportsResponse.ONLY,
     )
     hass.services.async_register(
-        DOMAIN, SERVICE_INGEST_JOB, handle_ingest_job,
-        schema=INGEST_JOB_SCHEMA, supports_response=SupportsResponse.OPTIONAL,
+        DOMAIN,
+        SERVICE_INGEST_JOB,
+        handle_ingest_job,
+        schema=INGEST_JOB_SCHEMA,
+        supports_response=SupportsResponse.OPTIONAL,
     )
     hass.services.async_register(
-        DOMAIN, SERVICE_RAW_COMMAND, handle_raw_command,
-        schema=RAW_COMMAND_SCHEMA, supports_response=SupportsResponse.ONLY,
+        DOMAIN,
+        SERVICE_RAW_COMMAND,
+        handle_raw_command,
+        schema=RAW_COMMAND_SCHEMA,
+        supports_response=SupportsResponse.ONLY,
     )

@@ -66,7 +66,7 @@ class IMSDeleteCurrentButton(IMSEntity, ButtonEntity):
         if not coordinator.delete_allowed:
             raise ServiceValidationError(
                 "Deleting content is disabled for this server. Enable "
-                "\"Allow deleting content\" in the integration options first."
+                '"Allow deleting content" in the integration options first.'
             )
 
         try:
@@ -78,9 +78,7 @@ class IMSDeleteCurrentButton(IMSEntity, ButtonEntity):
             raise ServiceValidationError("The show is playing. Pause it before deleting.")
         cpl_id = status.get("current_cpl_id")
         if not cpl_id:
-            raise ServiceValidationError(
-                "No composition is loaded, so there is nothing to delete."
-            )
+            raise ServiceValidationError("No composition is loaded, so there is nothing to delete.")
 
         info = coordinator.data.cpl_info.get(cpl_id, {})
         title = info.get("content_title_text") or cpl_id

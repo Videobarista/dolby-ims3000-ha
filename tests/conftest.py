@@ -7,7 +7,7 @@ from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.dolby_ims3000.const import (
     CONF_ALLOW_CONTROL,
@@ -58,11 +58,6 @@ def _make_client() -> MagicMock:
     client.delete_cpl = AsyncMock(return_value={"return_code": 0})
     client.disconnect = AsyncMock()
     return client
-
-
-@pytest.fixture(autouse=True)
-def auto_enable_custom_integrations(enable_custom_integrations: None) -> None:
-    """Let Home Assistant load the integration from custom_components."""
 
 
 @pytest.fixture
@@ -130,9 +125,7 @@ def mock_setup_entry() -> Generator[AsyncMock]:
 def mock_flow_client() -> Generator[MagicMock]:
     """The client the config flow uses to probe a server."""
     client = _make_client()
-    with patch(
-        "custom_components.dolby_ims3000.config_flow.IMSClient", return_value=client
-    ):
+    with patch("custom_components.dolby_ims3000.config_flow.IMSClient", return_value=client):
         yield client
 
 

@@ -1,1 +1,4 @@
-pytest-homeassistant-custom-component==0.13.375
+# Home Assistant's own test package is released together with Home Assistant;
+# keep both on the same version.
+homeassistant==2026.12.3
+pytest-homeassistant==2026.12.3
